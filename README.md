@@ -57,6 +57,33 @@ Also visit experimental [Discord server](https://discord.gg/GR3uQeD).
 ## How it works
 The idea is that the Thing will provide a web interface to allow modifying its configuration. E.g. for connecting to a local WiFi network, it needs the SSID and the password.
 
+### Initial JSON configuration
+
+With `IOTWEBCONF_ENABLE_JSON`, `IOTWEBCONF_ENABLE_JSON_IMPORT` and
+ArduinoJson 7, `IotWebConfJsonImport.h`
+provides `iotwebconf::JsonConfigImport` for a one-time import from
+`/config.json`. Construct it with an initialized `IotWebConf`, an `fs::FS`,
+and mount/unmount callbacks; call `process()` with the result of `init()`.
+The mount callback should not format the filesystem on failure. The importer
+validates WiFi and system fields, preserves existing saved configuration,
+and retains the file and a pending marker if saving cannot be verified.
+
+Projects can pass `CustomSettings` callbacks to `process()` to validate,
+apply, and verify project-specific settings under `iwcAll.iwcCustom`. Validate
+all values and lengths before applying them; the verify callback must compare
+the reloaded values with those in the JSON. Return `false` on failure.
+An absent `iwcCustom` is passed as a null `JsonObject`. Without custom
+settings, use `process(configLoaded)`.
+
+The importer lifecycle test can be built from this directory in a Visual Studio
+Developer Command Prompt with ArduinoJson available at
+`..\..\External\ArduinoJson`:
+
+```
+cl /EHsc /std:c++17 /DIOTWEBCONF_ENABLE_JSON /DIOTWEBCONF_ENABLE_JSON_IMPORT /FItest\json_import_stubs\MockIotWebConf.h /Itest\json_import_stubs /Isrc /I..\..\External\ArduinoJson\src test\json_import_test.cpp src\IotWebConfJsonImport.cpp /Fe:json_import_test.exe
+json_import_test.exe
+```
+
 When no WiFi is configured, or the configured network is unavailable it creates its own AP (access point), and lets clients connect to it directly to make the configuration.
 
 Furthermore there is a button (or let's say a Pin), that when pressed on startup will cause a default password to be used instead of the configured (forgotten) one.
