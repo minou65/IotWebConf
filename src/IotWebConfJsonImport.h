@@ -19,6 +19,7 @@ public:
     std::function<bool(JsonObject)> validate;
     std::function<void(JsonObject)> apply;
     std::function<bool(JsonObject)> verify;
+    std::function<void(JsonObject)> processSystem;
   };
 
   JsonConfigImport(IotWebConf& config, fs::FS& filesystem,

@@ -107,6 +107,10 @@ void JsonConfigImport::process(bool configLoaded, const CustomSettings& customSe
   }
 
   JsonObject system = document["iwcAll"]["iwcSys"].as<JsonObject>();
+  if (customSettings.processSystem)
+  {
+    customSettings.processSystem(system);
+  }
   JsonObject wifi = system["iwcWifi0"].as<JsonObject>();
   JsonVariantConst customValue = document["iwcAll"]["iwcCustom"];
   JsonObject custom = document["iwcAll"]["iwcCustom"].as<JsonObject>();

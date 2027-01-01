@@ -73,7 +73,8 @@ apply, and verify project-specific settings under `iwcAll.iwcCustom`. Validate
 all values and lengths before applying them; the verify callback must compare
 the reloaded values with those in the JSON. Return `false` on failure.
 An absent `iwcCustom` is passed as a null `JsonObject`. Without custom
-settings, use `process(configLoaded)`.
+settings, use `process(configLoaded)`. An optional `processSystem` callback
+can modify `iwcAll.iwcSys` before the importer validates or saves its values.
 
 The importer lifecycle test can be built from this directory in a Visual Studio
 Developer Command Prompt with ArduinoJson available at
