@@ -76,12 +76,16 @@ An absent `iwcCustom` is passed as a null `JsonObject`. Without custom
 settings, use `process(configLoaded)`. An optional `processSystem` callback
 can modify `iwcAll.iwcSys` before the importer validates or saves its values.
 
+After that callback, `######` in `iwcThingName` is replaced with the last three
+bytes of the MAC address (e.g. `Camera_######` becomes `Camera_A1B2C3`).
+The replacement happens only during the import.
+
 The importer lifecycle test can be built from this directory in a Visual Studio
 Developer Command Prompt with ArduinoJson available at
 `..\..\External\ArduinoJson`:
 
 ```
-cl /EHsc /std:c++17 /DIOTWEBCONF_ENABLE_JSON /DIOTWEBCONF_ENABLE_JSON_IMPORT /FItest\json_import_stubs\MockIotWebConf.h /Itest\json_import_stubs /Isrc /I..\..\External\ArduinoJson\src test\json_import_test.cpp src\IotWebConfJsonImport.cpp /Fe:json_import_test.exe
+cl /EHsc /std:c++17 /DIOTWEBCONF_ENABLE_JSON /DIOTWEBCONF_ENABLE_JSON_IMPORT /FIMockIotWebConf.h /Itest\json_import_stubs /Isrc /I..\..\External\ArduinoJson\src test\json_import_test.cpp src\IotWebConfJsonImport.cpp /Fe:json_import_test.exe
 json_import_test.exe
 ```
 

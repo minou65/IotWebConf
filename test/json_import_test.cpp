@@ -28,7 +28,7 @@ int main() {
       [&](JsonObject custom) { return valid && custom["setting"] == "value"; },
       [&](JsonObject) { ++applied; },
       [&](JsonObject) { return verified; },
-      [](JsonObject system) { system["iwcThingName"] = "Kamera_A1B2C3"; }};
+      [](JsonObject system) { system["iwcThingName"] = "Cam_######"; }};
 
   filesystem.files["/config.json"] = validJson;
   valid = false;
@@ -48,8 +48,8 @@ int main() {
   verified = true;
   importer.process(false, hooks);
   check(config.saveCount == 2 && applied == 2, "verified input saved");
-  check(std::strcmp(config.getThingNameParameter()->valueBuffer, "Kamera_A1B2C3") == 0,
-        "system settings are processed before import");
+  check(std::strcmp(config.getThingNameParameter()->valueBuffer,   "Cam_A1B2C3") == 0,
+          "system settings are processed and the MAC placeholder is resolved");
   check(!filesystem.exists("/config.json") && !filesystem.exists("/config-import-pending"),
         "verified import removes file and marker");
   check(unmounts == 4, "filesystem unmounted on every mounted path");

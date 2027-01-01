@@ -1,6 +1,13 @@
 #include "IotWebConfJsonImport.h"
 
 #if defined(IOTWEBCONF_ENABLE_JSON) && defined(IOTWEBCONF_ENABLE_JSON_IMPORT)
+#ifdef ESP8266
+#include <ESP8266WiFi.h>
+#else
+#include <WiFi.h>
+#endif
+#include <string>
+
 namespace iotwebconf
 {
 namespace
@@ -28,6 +35,24 @@ bool validTimeout(JsonString value)
     result = result * 10U + (digit - '0');
   }
   return result > 0;
+}
+
+// Replaces "######" in the thing name with the last three bytes of the MAC address.
+void resolveThingName(JsonObject system)
+{
+  JsonVariant thingName = system["iwcThingName"];
+  const char* configuredName = thingName.as<const char*>();
+  if (!configuredName || !strstr(configuredName, "######"))
+  {
+    return;
+  }
+  uint8_t mac[6];
+  WiFi.macAddress(mac);
+  char suffix[7];
+  snprintf(suffix, sizeof(suffix), "%02X%02X%02X", mac[3], mac[4], mac[5]);
+  std::string resolvedName(configuredName);
+  resolvedName.replace(resolvedName.find("######"), 6, suffix);
+  thingName.set(resolvedName);
 }
 }
 
@@ -111,6 +136,7 @@ void JsonConfigImport::process(bool configLoaded, const CustomSettings& customSe
   {
     customSettings.processSystem(system);
   }
+  resolveThingName(system);
   JsonObject wifi = system["iwcWifi0"].as<JsonObject>();
   JsonVariantConst customValue = document["iwcAll"]["iwcCustom"];
   JsonObject custom = document["iwcAll"]["iwcCustom"].as<JsonObject>();
